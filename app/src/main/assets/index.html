@@ -266,7 +266,7 @@ function kelimeKart(){
   const k=D.kelime;
   return `<div class="card kelime" id="kelimeKart"><div class="etiket">Günün kelimesi</div>${k?`
     <div class="soz">${esc(k.madde)}</div><div>${esc(k.anlam||"")}</div>
-    <p class="muted" style="font-size:12px;margin:10px 0 0">${k.kaynak==="tdk"?"Kaynak: TDK Güncel Türkçe Sözlük":"Yedek listeden (TDK'ya bağlanılamadı)"} · ${trTarih(k.tarih)}</p>`
+    <p class="muted" style="font-size:12px;margin:10px 0 0">${k.kaynak==="tdk"?"Kaynak: TDK Güncel Türkçe Sözlük · ":""}${trTarih(k.tarih)}</p>`
     :`<p class="muted">Yükleniyor…</p>`}</div>`;
 }
 function kelimeGoster(){const e=document.getElementById("kelimeKart");if(e)e.outerHTML=kelimeKart()}
