@@ -1,10 +1,13 @@
 # YKS Takip
 
-Tablette çevrimdışı çalışan kişisel YKS (Sayısal) takip uygulaması.
+Tablette çalışan kişisel YKS takip uygulaması (Sayısal, Eşit Ağırlık, Sözel, Dil).
 
 ## Özellikler
+- **Giriş ekranı:** İlk açılışta isim, alan, hedef üniversite/bölüm ve hedef puan
+- **Hedefim:** Son denemelerden tahmini puan ve hedefe kalan puan
+- **Günün kelimesi:** İnternet varken TDK'dan çekilir, yoksa yedek listeden gösterilir
 - **Denemeler:** TYT/AYT doğru-yanlış girişi, otomatik net hesabı, gelişim grafikleri
-- **Konular:** TYT + AYT Sayısal konu listesi (Başlanmadı / Bitti / Tekrar lazım)
+- **Konular:** TYT + seçilen alanın AYT/YDT konu listesi (Başlanmadı / Bitti / Tekrar lazım)
 - **Çalışma:** Pomodoro ve kronometre, ders bazında süre istatistikleri
 - **Puan Hesapla:** Netler ve diplomadan tahmini TYT / SAY puanı
 - **Ayarlar:** Sınav tarihi, günlük hedef, pomodoro süreleri, yedekleme
