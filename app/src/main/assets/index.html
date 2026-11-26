@@ -103,6 +103,7 @@ canvas{width:100%;display:block}
   <nav id="nav"></nav>
   <main id="main"></main>
 </div>
+<script src="programlar.js"></script>
 <script>
 "use strict";
 /* ---------- VERİ ---------- */
@@ -139,6 +140,28 @@ const ALANLAR = {
     konular:["YDT İngilizce"],
     dersler:["Kelime","Gramer","Okuma","Deneme","Türkçe","Matematik","Diğer"]},
 };
+// ÖSYM, 2026-YKS Yerleştirme Puanlarının Yığınsal Dağılımı: [puan, o puan ve üstündeki aday sayısı]
+const DAGILIM_PUANLAR=[550,530,510,490,470,450,430,410,390,370,350,330,310,290,270,250,230,210,190,170,150,130,115];
+const DAGILIM={
+  TYT:[112,2045,8638,22600,45313,76021,115071,163211,225038,305570,412011,553526,735519,961261,1219171,1499060,1782951,2033331,2166477,2186977,2187734,2187742,2187743],
+  SAY:[154,3500,12887,27402,44919,63669,83511,105112,129485,157778,191247,232317,282213,344726,425443,533920,681176,858167,1019046,1117304,1135198,1135713,1135718],
+  "SÖZ":[4,14,69,221,606,1566,4058,10184,22750,45237,82479,140496,223004,333238,474443,642816,814264,953036,1040347,1078859,1085505,1085697,1085698],
+  EA:[12,98,394,1118,2482,5299,12363,29700,58772,97839,148570,215631,307918,429479,585271,775922,990764,1196809,1347025,1412649,1421093,1421289,1421290],
+  "DİL":[14,231,942,2252,4241,7472,12254,18566,26352,34585,43129,51784,60948,70670,81109,92274,104127,116152,125789,131233,132714,132825,132826],
+};
+// Yerleştirme puanını yaklaşık başarı sırasına çevirir (bantlar arasında logaritmik ara değer)
+function puanSira(tur,puan){
+  const c=DAGILIM[tur];if(!c||!(puan>0))return null;
+  const P=[560,...DAGILIM_PUANLAR],C=[1,...c];
+  if(puan>=P[0])return 1;if(puan<=P[P.length-1])return C[C.length-1];
+  for(let i=0;i<P.length-1;i++)if(puan<=P[i]&&puan>=P[i+1]){
+    const t=(P[i]-puan)/(P[i]-P[i+1]);return Math.max(1,Math.round(Math.exp(Math.log(C[i])+t*(Math.log(C[i+1])-Math.log(C[i])))));
+  }
+  return null;
+}
+const sira=n=>n==null?"—":Math.round(n).toLocaleString("tr-TR");
+const TUR_ADLARI=["SAY","EA","SÖZ","DİL"];
+function programBul(kod){const V=window.PROGRAMLAR;if(!V||!kod)return null;const r=V.p.find(x=>x[0]===kod);return r?{kod:r[0],uni:V.u[r[1]],fak:V.f[r[2]],ad:r[3],tur:TUR_ADLARI[r[4]],taban:r[5]}:null}
 const ALAN=()=>ALANLAR[(D.profil&&D.profil.alan)||"say"];
 let AYT=[];
 const KONULAR = {
@@ -176,6 +199,7 @@ let D;
 try{D=Object.assign(varsayilan(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){D=varsayilan()}
 D.ayar=Object.assign(varsayilan().ayar,D.ayar);
 AYT=ALAN().ayt;
+if(D.profil&&D.profil.hedefPuan&&!D.profil.hedefSira){D.profil.hedefSira=puanSira(ALAN().puan,+D.profil.hedefPuan)||"";delete D.profil.hedefPuan}
 function kaydet(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Kaydedilemedi!")}}
 
 /* ---------- YARDIMCI ---------- */
@@ -264,12 +288,12 @@ function anaSayfa(){
 const temizle=t=>String(t||"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim();
 function kelimeKart(){
   const k=D.kelime;
-  return `<div class="card kelime" id="kelimeKart"><div class="etiket">Günün kelimesi</div>${k?`
+  return `<div class="card kelime kelime-kart"><div class="etiket">Günün kelimesi</div>${k?`
     <div class="soz">${esc(k.madde)}</div><div>${esc(k.anlam||"")}</div>
     <p class="muted" style="font-size:12px;margin:10px 0 0">${k.kaynak==="tdk"?"Kaynak: TDK Güncel Türkçe Sözlük · ":""}${trTarih(k.tarih)}</p>`
     :`<p class="muted">Yükleniyor…</p>`}</div>`;
 }
-function kelimeGoster(){const e=document.getElementById("kelimeKart");if(e)e.outerHTML=kelimeKart()}
+function kelimeGoster(){document.querySelectorAll(".kelime-kart").forEach(e=>e.outerHTML=kelimeKart())}
 function yedekKelime(){
   const gun=Math.floor(new Date(bugun()).getTime()/864e5);const [m,a]=YEDEK_KELIMELER[gun%YEDEK_KELIMELER.length];
   return {tarih:bugun(),madde:m,anlam:a,kaynak:"yedek"};
@@ -302,36 +326,63 @@ async function kelimeYukle(){
 
 /* ---------- HEDEF ---------- */
 function hedefKart(){
-  const P=D.profil||{};const A=ALAN();const t=tahminiPuan();const h=+P.hedefPuan||0;
+  const P=D.profil||{};const A=ALAN();const t=tahminiPuan();const ts=t!=null?puanSira(A.puan,t):null;const h=+P.hedefSira||0;
+  const pr=programBul(P.programKod);
   const hedefAd=[P.uni,P.bolum].filter(Boolean).map(esc).join(" · ");
   let ilerleme="";
-  if(h&&t!=null){const y=Math.min(100,Math.max(0,(t-100)/(h-100)*100));const fark=h-t;
-    ilerleme=`<div class="bar" style="margin:12px 0 6px"><i style="width:${y}%;background:${fark<=0?"var(--ok)":"var(--accent)"}"></i></div>
-    <div class="row" style="justify-content:space-between;font-size:14px"><span>Tahmini: <b>${f2(t)}</b></span><span>Hedef: <b>${f2(h)}</b></span></div>
-    <p style="margin:10px 0 0;font-weight:700;color:${fark<=0?"var(--ok)":"var(--text)"}">${fark<=0?"Hedefin üzerindesin! 🎉":`Hedefe ${f2(fark)} puan kaldı`}</p>`}
-  else if(h)ilerleme=`<p class="muted" style="font-size:14px">Hedef puan: <b>${f2(h)}</b><br>İlerlemeni görmek için en az bir TYT ve bir ${A.sinav} denemesi ekle.</p>`;
-  else ilerleme=`<p class="muted" style="font-size:14px">Ayarlar'dan hedef puan girersen ne kadar yaklaştığını burada görürsün.</p>`;
+  if(h&&ts!=null){const ok=ts<=h;const y=ok?100:Math.max(2,h/ts*100);
+    ilerleme=`<div class="bar" style="margin:12px 0 6px"><i style="width:${y}%;background:${ok?"var(--ok)":"var(--accent)"}"></i></div>
+    <div class="row" style="justify-content:space-between;font-size:14px"><span>Tahmini: <b>${sira(ts)}.</b></span><span>Hedef: <b>${sira(h)}.</b></span></div>
+    <p style="margin:10px 0 0;font-weight:700;color:${ok?"var(--ok)":"var(--text)"}">${ok?"Hedef sıralamanın içindesin! 🎉":`Hedefe ulaşmak için yaklaşık ${sira(ts-h)} kişiyi geçmelisin`}</p>`}
+  else if(h)ilerleme=`<p class="muted" style="font-size:14px">Hedef sıralama: <b>${sira(h)}.</b><br>İlerlemeni görmek için en az bir TYT ve bir ${A.sinav} denemesi ekle.</p>`;
+  else ilerleme=`<p class="muted" style="font-size:14px">Ayarlar'dan hedef bölümünü seçersen ne kadar yaklaştığını burada görürsün.</p>`;
+  const taban=pr&&pr.taban!=null?`<div class="muted" style="font-size:13px;margin-top:4px">2026 taban puanı: <b>${f2(pr.taban)}</b> (≈ ${sira(puanSira(pr.tur,pr.taban))}. sıra)</div>`:"";
   return `<div class="card"><div class="kelime"><div class="etiket">Hedefim</div></div>
     <div style="font-size:20px;font-weight:800;margin-top:6px">${hedefAd||"Hedef belirlenmedi"}</div>
-    <div class="muted" style="font-size:14px">${A.ad} · ${A.puan} puan türü</div>${ilerleme}
-    <p class="muted" style="font-size:12px;margin:10px 0 0">Tahmini puan; son TYT ve ${A.sinav} denemen ile diploma notundan hesaplanır.</p></div>`;
+    <div class="muted" style="font-size:14px">${A.ad} · ${A.puan} puan türü</div>${taban}${ilerleme}
+    <p class="muted" style="font-size:12px;margin:10px 0 0">Tahmini sıralama; son TYT ve ${A.sinav} denemen ile diploma notundan, ÖSYM'nin 2026 puan dağılımına göre hesaplanır.${D.ayar.diploma?"":" Diploma notunu Puan Hesapla sayfasına girersen daha doğru olur."}</p></div>`;
 }
 
 /* ---------- PROFİL / GİRİŞ ---------- */
 function profilFormu(P){
+  const V=window.PROGRAMLAR;
   return `<div class="alan-form">
     <div><label class="f">Adın</label><input id="p_isim" maxlength="40" value="${esc(P.isim||"")}" placeholder="ör. Kaan"></div>
     <div><label class="f">Alanın</label><div class="alanlar">${Object.entries(ALANLAR).map(([k,a])=>`<button type="button" data-alan="${k}" class="${(P.alan||"say")===k?"on":""}">${a.ad}</button>`).join("")}</div></div>
-    <div><label class="f">Hedef üniversite</label><input id="p_uni" maxlength="80" value="${esc(P.uni||"")}" placeholder="ör. Boğaziçi Üniversitesi"></div>
-    <div><label class="f">Hedef bölüm</label><input id="p_bolum" maxlength="80" value="${esc(P.bolum||"")}" placeholder="ör. Bilgisayar Mühendisliği"></div>
-    <div><label class="f">Hedef puan (isteğe bağlı, bölümün geçen yılki taban puanı)</label><input id="p_puan" type="number" inputmode="decimal" value="${P.hedefPuan||""}" placeholder="ör. 480"></div>
+    <div><label class="f">Hedef üniversite</label><input id="p_uni" list="uniListe" maxlength="120" autocomplete="off" value="${esc(P.uni||"")}" placeholder="Yazmaya başla, ör. Boğaziçi">
+      <datalist id="uniListe">${V?V.u.map(u=>`<option value="${esc(u)}">`).join(""):""}</datalist></div>
+    <div><label class="f">Hedef bölüm</label><select id="p_prog" style="display:none"></select>
+      <input id="p_bolum" maxlength="120" value="${esc(P.bolum||"")}" placeholder="ör. Bilgisayar Mühendisliği"></div>
+    <div><label class="f">Hedef sıralama</label><input id="p_sira" type="number" inputmode="numeric" value="${P.hedefSira||""}" placeholder="Bölüm seçince kendiliğinden dolar">
+      <div id="p_bilgi" class="muted" style="font-size:13px;margin-top:4px"></div></div>
   </div>`;
 }
-function profilBagla(kok){kok.querySelectorAll("[data-alan]").forEach(b=>b.onclick=()=>{kok.querySelectorAll("[data-alan]").forEach(x=>x.classList.remove("on"));b.classList.add("on")})}
+function profilBagla(kok,P){
+  P=P||{};const V=window.PROGRAMLAR;const q=x=>kok.querySelector(x);
+  const alanTur=()=>ALANLAR[q("[data-alan].on").dataset.alan].puan;
+  const bilgi=pr=>{q("#p_bilgi").innerHTML=pr?(pr.taban!=null?`2026 taban puanı <b>${f2(pr.taban)}</b> → yaklaşık <b>${sira(puanSira(pr.tur,pr.taban))}.</b> sıra (ÖSYM verisi)`:"Bu program 2026'da dolmadı, taban puanı yok. Sıralamayı elle yazabilirsin."):""};
+  const programlariDoldur=(secili)=>{
+    const sel=q("#p_prog"),inp=q("#p_bolum");
+    const ui=V?V.u.indexOf(q("#p_uni").value.trim()):-1;
+    if(ui<0){sel.style.display="none";inp.style.display="";sel.innerHTML="";bilgi(null);return}
+    const tur=TUR_ADLARI.indexOf(alanTur());
+    const l=V.p.filter(x=>x[1]===ui&&x[4]===tur);
+    sel.innerHTML=`<option value="">— Bölüm seç (${l.length} program, ${alanTur()}) —</option>`+l.map(x=>`<option value="${x[0]}" ${x[0]===secili?"selected":""}>${esc(x[3])} · ${esc(V.f[x[2]])}${x[5]!=null?" · "+f2(x[5]):""}</option>`).join("")+`<option value="__elle">Listede yok, elle yazacağım</option>`;
+    sel.style.display="";inp.style.display=secili==="__elle"?"":"none";
+    bilgi(programBul(secili));
+  };
+  kok.querySelectorAll("[data-alan]").forEach(b=>b.onclick=()=>{kok.querySelectorAll("[data-alan]").forEach(x=>x.classList.remove("on"));b.classList.add("on");programlariDoldur("")});
+  q("#p_uni").addEventListener("input",()=>programlariDoldur(""));
+  q("#p_prog").onchange=e=>{const v=e.target.value;q("#p_bolum").style.display=v==="__elle"?"":"none";
+    const pr=programBul(v);bilgi(pr);if(pr){q("#p_bolum").value=pr.ad;if(pr.taban!=null)q("#p_sira").value=puanSira(pr.tur,pr.taban)}};
+  programlariDoldur(P.programKod||(P.bolum?"__elle":""));
+}
 function profilOku(kok){
-  const hp=parseFloat(String(kok.querySelector("#p_puan").value).replace(",","."));
-  return {isim:kok.querySelector("#p_isim").value.trim(),alan:kok.querySelector("[data-alan].on").dataset.alan,
-    uni:kok.querySelector("#p_uni").value.trim(),bolum:kok.querySelector("#p_bolum").value.trim(),hedefPuan:hp>100&&hp<=560?hp:""};
+  const q=x=>kok.querySelector(x);const hs=parseInt(String(q("#p_sira").value).replace(/\D/g,""),10);
+  const sel=q("#p_prog");const kod=sel.style.display!=="none"&&sel.value&&sel.value!=="__elle"?sel.value:"";
+  const pr=programBul(kod);
+  return {isim:q("#p_isim").value.trim(),alan:q("[data-alan].on").dataset.alan,
+    uni:q("#p_uni").value.trim(),bolum:pr?pr.ad:q("#p_bolum").value.trim(),programKod:kod,hedefSira:hs>0?hs:""};
 }
 function girisEkrani(){
   const g=document.createElement("div");g.className="giris";
@@ -342,7 +393,7 @@ function girisEkrani(){
     <button class="btn" id="p_basla" style="width:100%;padding:14px 0;font-size:17px">Başla</button></div>
     <aside>${kelimeKart()}<div class="card"><div class="kelime"><div class="etiket">Neler var?</div></div>
       <p style="margin:8px 0 0;line-height:1.8">📊 Deneme net takibi<br>✅ Konu takip listesi<br>⏱️ Pomodoro ve kronometre<br>🎯 Hedef ve puan hesaplama</p></div></aside></div>`;
-  document.body.appendChild(g);profilBagla(g);
+  document.body.appendChild(g);profilBagla(g,D.profil||{});
   g.querySelector("#p_basla").onclick=()=>{const P=profilOku(g);if(!P.isim){toast("Adını yazar mısın?");g.querySelector("#p_isim").focus();return}
     D.profil=P;AYT=ALAN().ayt;kaydet();g.remove();sayfa="ana";nav();ciz();};
 }
@@ -525,10 +576,10 @@ function puanSayfa(){
         <label class="row" style="gap:6px"><input type="checkbox" id="yer" style="width:auto" ${D.ayar.yerlesti?"checked":""}> Geçen yıl bir programa yerleştim</label></div></div>
     </div>
     <div>
-      <div class="card stat"><div class="k">TYT ham puan</div><div class="v" id="rTytH">—</div><div class="s">Yerleştirme (OBP ile): <b id="rTytY">—</b></div></div>
-      <div class="card stat"><div class="k">${ALAN().puan} ham puan</div><div class="v" id="rSayH" style="color:var(--accent)">—</div><div class="s">Yerleştirme (OBP ile): <b id="rSayY">—</b></div></div>
+      <div class="card stat"><div class="k">TYT ham puan</div><div class="v" id="rTytH">—</div><div class="s">Yerleştirme (OBP ile): <b id="rTytY">—</b> · Tahmini sıra: <b id="rTytS">—</b></div></div>
+      <div class="card stat"><div class="k">${ALAN().puan} ham puan</div><div class="v" id="rSayH" style="color:var(--accent)">—</div><div class="s">Yerleştirme (OBP ile): <b id="rSayY">—</b> · Tahmini sıra: <b id="rSayS">—</b></div></div>
       <div class="card stat"><div class="k">Netler</div><div class="s" id="rNet" style="font-size:15px;color:var(--text)"></div></div>
-      <div class="card"><p class="muted" style="margin:0;font-size:13px">⚠️ Bu puanlar <b>tahminidir</b>. ÖSYM katsayıları her yıl adayların ortalama ve standart sapmasına göre değişir. Gerçek puanın birkaç puan farklı çıkabilir. TYT puanı için en az 0,5 net (Türkçe veya Matematik) ve alan puanı için ${ALAN().sinav}'de en az 0,5 net gerekir.</p></div>
+      <div class="card"><p class="muted" style="margin:0;font-size:13px">⚠️ Bu puanlar <b>tahminidir</b>. ÖSYM katsayıları her yıl adayların ortalama ve standart sapmasına göre değişir. Gerçek puanın birkaç puan farklı çıkabilir. Sıralama, ÖSYM'nin 2026 yerleştirme puanı dağılımından yaklaşık olarak hesaplanır; her yılın dağılımı farklıdır. TYT puanı için en az 0,5 net (Türkçe veya Matematik) ve alan puanı için ${ALAN().sinav}'de en az 0,5 net gerekir.</p></div>
     </div>
   </div>`;
   const hesapla=()=>{
@@ -537,6 +588,7 @@ function puanSayfa(){
     const r=puanHesapla(n,$("#dip").value,$("#yer").checked);const {tytGecer,aytGecer,obp}=r;
     $("#rTytH").textContent=tytGecer?f2(r.tyt):"—";$("#rTytY").textContent=tytGecer?f2(r.tyt+obp):"—";
     $("#rSayH").textContent=tytGecer&&aytGecer?f2(r.alan):"—";$("#rSayY").textContent=tytGecer&&aytGecer?f2(r.alan+obp):"—";
+    $("#rTytS").textContent=tytGecer?sira(puanSira("TYT",r.tyt+obp))+".":"—";$("#rSayS").textContent=tytGecer&&aytGecer?sira(puanSira(ALAN().puan,r.alan+obp))+".":"—";
     const tn=TYT.reduce((a,x)=>a+n[x.id],0),an=AYT.reduce((a,x)=>a+n[x.id],0);
     $("#rNet").innerHTML=`TYT: <b>${f2(tn)}</b> / 120<br>${ALAN().sinav}: <b>${f2(an)}</b> / 80${$("#dip").value?`<br>OBP katkısı: <b>+${f2(obp)}</b>`:""}`;
   };
@@ -563,7 +615,7 @@ function ayarSayfa(){
     <textarea id="yedek" rows="5" style="font-family:monospace;font-size:12px"></textarea>
     <div class="row" style="margin-top:10px"><button class="btn ghost" id="yAl">Yedek metni oluştur ve kopyala</button><button class="btn ghost" id="yYukle">Geri yükle</button></div></div>
   <div class="card"><h2>Tehlikeli bölge</h2><button class="btn danger" id="sil">Tüm verileri sil</button></div>`;
-  profilBagla($("#profilKart"));
+  profilBagla($("#profilKart"),D.profil||{});
   $("#pKay").onclick=()=>{const P=profilOku($("#profilKart"));if(!P.isim){toast("Ad boş olamaz");return}
     const eski=alanKey();if(P.alan!==eski&&!confirm(`Alanın ${ALANLAR[P.alan].ad} olarak değişecek. ${ALANLAR[eski].sinav} denemelerin silinmez, alanını geri değiştirirsen yine görünür. Devam edilsin mi?`))return;
     D.profil=P;AYT=ALAN().ayt;kaydet();toast("Profil kaydedildi")};

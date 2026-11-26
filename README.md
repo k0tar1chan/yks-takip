@@ -4,7 +4,7 @@ Tablette çalışan kişisel YKS takip uygulaması (Sayısal, Eşit Ağırlık, 
 
 ## Özellikler
 - **Giriş ekranı:** İlk açılışta isim, alan, hedef üniversite/bölüm ve hedef puan
-- **Hedefim:** Son denemelerden tahmini puan ve hedefe kalan puan
+- **Hedefim:** ÖSYM 2026 verisinden üniversite/bölüm seçimi, hedef sıralama ve tahmini sıralama
 - **Günün kelimesi:** İnternet varken TDK'dan çekilir, yoksa yedek listeden gösterilir
 - **Denemeler:** TYT/AYT doğru-yanlış girişi, otomatik net hesabı, gelişim grafikleri
 - **Konular:** TYT + seçilen alanın AYT/YDT konu listesi (Başlanmadı / Bitti / Tekrar lazım)
@@ -28,3 +28,7 @@ echo "sdk.dir=/android-sdk/yolu" > local.properties
 gradle assembleRelease
 ```
 APK: `app/build/outputs/apk/release/app-release.apk`
+
+## Veri kaynakları
+- `app/src/main/assets/programlar.js`: ÖSYM, 2026 Yılı Lisans Programları En Küçük ve En Büyük Puanlar (TABLO-4)
+- Sıralama tahmini: ÖSYM, 2026-YKS Yerleştirme Puanlarının Yığınsal Dağılımı (`index.html` içindeki `DAGILIM`)
