@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YKS Takip</title>
+<style>
+:root{
+  --bg:#f4f5f8; --card:#ffffff; --text:#1c1f26; --muted:#6b7280; --line:#e4e6eb;
+  --accent:#4f46e5; --accent-soft:#eef0ff; --ok:#16a34a; --ok-soft:#e8f7ee;
+  --warn:#d97706; --warn-soft:#fdf3e2; --bad:#dc2626; --bad-soft:#fdecec;
+  --c1:#4f46e5; --c2:#0891b2; --c3:#d97706; --c4:#16a34a; --c5:#db2777;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111318; --card:#1b1e25; --text:#e8eaf0; --muted:#9aa1ad; --line:#2b2f39;
+    --accent:#8b85ff; --accent-soft:#25254a; --ok:#4ade80; --ok-soft:#173023;
+    --warn:#fbbf24; --warn-soft:#3a2d12; --bad:#f87171; --bad-soft:#3b1b1b;
+    --c1:#8b85ff; --c2:#22d3ee; --c3:#fbbf24; --c4:#4ade80; --c5:#f472b6;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+.app{display:flex;height:100vh}
+nav{width:220px;flex-shrink:0;background:var(--card);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+nav .brand{font-weight:800;font-size:20px;padding:4px 12px 18px;letter-spacing:-.3px}
+nav .brand span{color:var(--accent)}
+nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:var(--muted);font-weight:600}
+nav button.on{background:var(--accent-soft);color:var(--accent)}
+nav button svg{width:22px;height:22px;flex-shrink:0}
+main{flex:1;overflow-y:auto;padding:28px 32px 100px}
+h1{font-size:26px;margin:0 0 20px;letter-spacing:-.4px}
+h2{font-size:18px;margin:0 0 12px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.stat .k{color:var(--muted);font-size:14px;font-weight:600}
+.stat .v{font-size:30px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .s{color:var(--muted);font-size:13px}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:15px}
+.btn.ghost{background:var(--accent-soft);color:var(--accent)}
+.btn.danger{background:var(--bad-soft);color:var(--bad)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input[type=number]{font-variant-numeric:tabular-nums}
+label.f{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);font-size:13px;font-weight:600}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{all:unset;cursor:pointer;padding:7px 16px;border-radius:9px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.bar{height:8px;background:var(--bg);border-radius:6px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.topic{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;user-select:none;border:1px solid transparent}
+.topic:hover{border-color:var(--line)}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.p0{background:var(--bg);color:var(--muted)}
+.p1{background:var(--warn-soft);color:var(--warn)}
+.p2{background:var(--ok-soft);color:var(--ok)}
+details.subj{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+details.subj summary{list-style:none;cursor:pointer;padding:14px 16px}
+details.subj summary::-webkit-details-marker{display:none}
+details.subj .body{padding:0 8px 10px}
+.sumrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;font-weight:700}
+.timer{font-size:96px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-2px;margin:10px 0}
+.ring{display:flex;justify-content:center}
+.muted{color:var(--muted)}
+.big{font-size:42px;font-weight:800;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal .card{width:100%;max-width:760px;max-height:92vh;overflow-y:auto;margin:0}
+.nets{display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr;gap:8px;align-items:center}
+.nets .h{font-size:13px;color:var(--muted);font-weight:600}
+canvas{width:100%;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;z-index:20}
+@media (max-width:760px){
+  .app{flex-direction:column-reverse}
+  nav{width:100%;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:6px;justify-content:space-around}
+  nav .brand{display:none}
+  nav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}
+  main{padding:18px 16px 40px}
+  .timer{font-size:64px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<script>
+"use strict";
+/* ---------- VERİ ---------- */
+const TYT = [
+  {id:"tr",ad:"Türkçe",soru:40},
+  {id:"sos",ad:"Sosyal Bilimler",soru:20},
+  {id:"mat",ad:"Temel Matematik",soru:40},
+  {id:"fen",ad:"Fen Bilimleri",soru:20},
+];
+const AYT = [
+  {id:"amat",ad:"Matematik",soru:40},
+  {id:"fiz",ad:"Fizik",soru:14},
+  {id:"kim",ad:"Kimya",soru:13},
+  {id:"bio",ad:"Biyoloji",soru:13},
+];
+// Tahmini katsayılar (ÖSYM her yıl standart sapmaya göre değişir; bunlar yaklaşık değerlerdir)
+const KATSAYI = {
+  tyt:{taban:100, tr:3.3, sos:3.4, mat:3.3, fen:3.4},
+  say:{taban:100, tr:1.32, sos:1.36, mat:1.32, fen:1.36, amat:3.0, fiz:2.85, kim:3.07, bio:3.07},
+};
+const KONULAR = {
+  "TYT Türkçe":["Sözcükte Anlam","Cümlede Anlam","Paragraf","Ses Bilgisi","Yazım Kuralları","Noktalama İşaretleri","Sözcük Yapısı (Kök-Ek)","İsimler","Sıfatlar","Zamirler","Zarflar","Edat-Bağlaç-Ünlem","Fiiller (Kip, Kişi, Çatı)","Fiilimsiler","Cümlenin Ögeleri","Cümle Türleri","Anlatım Bozuklukları"],
+  "TYT Matematik":["Temel Kavramlar","Sayı Basamakları","Bölme ve Bölünebilme","EBOB-EKOK","Rasyonel Sayılar","Basit Eşitsizlikler","Mutlak Değer","Üslü Sayılar","Köklü Sayılar","Çarpanlara Ayırma","Oran-Orantı","Denklem Çözme","Sayı-Kesir Problemleri","Yaş Problemleri","Yüzde-Kâr-Zarar Problemleri","Karışım Problemleri","Hareket Problemleri","İşçi-Havuz Problemleri","Grafik Problemleri","Kümeler","Mantık","Fonksiyonlar","Polinomlar","2. Dereceden Denklemler","Permütasyon","Kombinasyon","Binom","Olasılık","Veri-İstatistik"],
+  "TYT Geometri":["Doğruda ve Üçgende Açılar","Dik Üçgen ve Pisagor","İkizkenar ve Eşkenar Üçgen","Üçgende Alan","Açıortay","Kenarortay","Üçgende Benzerlik","Açı-Kenar Bağıntıları","Çokgenler","Dörtgenler","Yamuk","Paralelkenar","Eşkenar Dörtgen","Dikdörtgen ve Kare","Çemberde Açı ve Uzunluk","Dairede Alan","Katı Cisimler","Noktanın ve Doğrunun Analitiği"],
+  "TYT Fizik":["Fizik Bilimine Giriş","Madde ve Özellikleri","Hareket ve Kuvvet","İş, Güç ve Enerji","Isı, Sıcaklık ve Genleşme","Elektrostatik","Elektrik Akımı ve Devreler","Manyetizma","Basınç","Kaldırma Kuvveti","Dalgalar","Optik"],
+  "TYT Kimya":["Kimya Bilimi","Atom ve Periyodik Sistem","Kimyasal Türler Arası Etkileşimler","Maddenin Halleri","Doğa ve Kimya","Kimyanın Temel Kanunları","Mol Kavramı","Kimyasal Tepkimeler ve Hesaplamalar","Karışımlar","Asitler, Bazlar ve Tuzlar","Kimya Her Yerde"],
+  "TYT Biyoloji":["Canlıların Ortak Özellikleri","Canlıların Temel Bileşenleri","Hücre ve Organeller","Madde Geçişleri","Canlıların Sınıflandırılması","Mitoz ve Eşeysiz Üreme","Mayoz ve Eşeyli Üreme","Kalıtım","Ekosistem Ekolojisi","Güncel Çevre Sorunları"],
+  "TYT Tarih":["Tarih Bilimi","İlk Çağ Uygarlıkları","İlk Türk Devletleri","İslam Tarihi","Türk-İslam Devletleri","Osmanlı Kuruluş ve Yükselme","Osmanlı Duraklama ve Gerileme","Osmanlı Dağılma Dönemi","20. Yüzyıl Başlarında Osmanlı","Kurtuluş Savaşı","Atatürk İlke ve İnkılapları"],
+  "TYT Coğrafya":["Doğa ve İnsan","Dünya'nın Şekli ve Hareketleri","Harita Bilgisi","İklim Bilgisi","İç ve Dış Kuvvetler","Türkiye'nin Yer Şekilleri","Nüfus ve Yerleşme","Göç","Ekonomik Faaliyetler","Bölgeler ve Ülkeler","Doğal Afetler"],
+  "TYT Felsefe":["Felsefeye Giriş","Bilgi Felsefesi","Varlık Felsefesi","Ahlak Felsefesi","Sanat Felsefesi","Din Felsefesi","Siyaset Felsefesi","Bilim Felsefesi"],
+  "TYT Din Kültürü":["Bilgi ve İnanç","Din ve İslam","İslam ve İbadet","Ahlak ve Değerler","Hz. Muhammed","Vahiy ve Akıl","İslam Düşüncesinde Yorumlar"],
+  "AYT Matematik":["Fonksiyonlar (İleri)","Polinomlar","2. Dereceden Denklemler","Eşitsizlikler","Parabol","Permütasyon-Kombinasyon-Olasılık","Trigonometri","Üstel ve Logaritmik Fonksiyonlar","Diziler","Limit ve Süreklilik","Türev","Türevin Uygulamaları","Belirsiz İntegral","Belirli İntegral ve Alan","Karmaşık Sayılar"],
+  "AYT Geometri":["Üçgenler (İleri)","Çokgenler ve Dörtgenler","Çember ve Daire","Doğrunun Analitiği","Dönüşüm Geometrisi","Çemberin Analitiği","Katı Cisimler"],
+  "AYT Fizik":["Vektörler","Bağıl Hareket","Newton'un Hareket Yasaları","Sabit İvmeli Hareket","Atışlar","İş, Güç ve Enerji","İtme ve Momentum","Tork ve Denge","Kütle Merkezi","Basit Makineler","Elektriksel Kuvvet ve Alan","Elektriksel Potansiyel","Düzgün Elektrik Alan ve Kondansatörler","Manyetizma ve Elektromanyetik İndüksiyon","Alternatif Akım ve Transformatörler","Çembersel Hareket","Kütle Çekimi ve Kepler Yasaları","Basit Harmonik Hareket","Dalga Mekaniği","Atom Fiziği ve Radyoaktivite","Modern Fizik","Modern Fiziğin Teknolojideki Uygulamaları"],
+  "AYT Kimya":["Modern Atom Teorisi","Gazlar","Sıvı Çözeltiler ve Çözünürlük","Kimyasal Tepkimelerde Enerji","Tepkime Hızı","Kimyasal Denge","Asit-Baz Dengesi","Çözünürlük Dengesi","Elektrokimya","Karbon Kimyasına Giriş","Organik Bileşikler","Enerji Kaynakları ve Bilimsel Gelişmeler"],
+  "AYT Biyoloji":["Sinir Sistemi","Endokrin Sistem","Duyu Organları","Destek ve Hareket Sistemi","Sindirim Sistemi","Dolaşım ve Bağışıklık Sistemi","Solunum Sistemi","Boşaltım Sistemi","Üreme Sistemi ve Embriyonik Gelişim","Komünite ve Popülasyon Ekolojisi","Nükleik Asitler","Genetik Şifre ve Protein Sentezi","Canlılık ve Enerji","Fotosentez","Kemosentez","Hücresel Solunum","Bitki Biyolojisi","Canlılar ve Çevre"],
+};
+const DERSLER = ["Matematik","Geometri","Fizik","Kimya","Biyoloji","Türkçe","Tarih","Coğrafya","Felsefe","Din Kültürü","Deneme","Diğer"];
+
+/* ---------- DEPOLAMA ---------- */
+const KEY="yks-takip-v1";
+function varsayilan(){return {denemeler:[],konular:{},oturumlar:[],ayar:{sinavTarihi:"2027-06-19",calisma:25,mola:5,uzunMola:15,hedefDk:240,diploma:"",yerlesti:false},puan:{}}}
+let D;
+try{D=Object.assign(varsayilan(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){D=varsayilan()}
+D.ayar=Object.assign(varsayilan().ayar,D.ayar);
+function kaydet(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Kaydedilemedi!")}}
+
+/* ---------- YARDIMCI ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const net=(d,y)=>Math.max(0,(+d||0)-(+y||0)/4);
+const f2=n=>(Math.round(n*100)/100).toLocaleString("tr-TR",{maximumFractionDigits:2});
+const bugun=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const gunStr=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const trTarih=s=>{const [y,m,d]=s.split("-");return `${d}.${m}.${y}`};
+const dkStr=dk=>{dk=Math.round(dk);const s=Math.floor(dk/60),m=dk%60;return s?`${s} sa ${m} dk`:`${m} dk`};
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function denemeToplam(d){const ders=d.tur==="TYT"?TYT:AYT;return ders.reduce((a,x)=>a+net(d.n[x.id]?.d,d.n[x.id]?.y),0)}
+
+/* ---------- NAVİGASYON ---------- */
+const IC={
+  ana:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  deneme:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  konu:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  sayac:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+  puan:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/>',
+  ayar:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+};
+const SAYFALAR=[["ana","Ana Sayfa"],["deneme","Denemeler"],["konu","Konular"],["sayac","Çalışma"],["puan","Puan Hesapla"],["ayar","Ayarlar"]];
+let sayfa="ana";
+function nav(){
+  $("#nav").innerHTML='<div class="brand">YKS <span>Takip</span></div>'+SAYFALAR.map(([k,a])=>
+    `<button class="${k===sayfa?"on":""}" data-s="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${a}</button>`).join("");
+  $("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>git(b.dataset.s));
+}
+function git(s){sayfa=s;nav();ciz();$("#main").scrollTop=0}
+function ciz(){({ana:anaSayfa,deneme:denemeSayfa,konu:konuSayfa,sayac:sayacSayfa,puan:puanSayfa,ayar:ayarSayfa})[sayfa]()}
+
+/* ---------- ANA SAYFA ---------- */
+function anaSayfa(){
+  const kalan=Math.ceil((new Date(D.ayar.sinavTarihi+"T10:15:00")-new Date())/864e5);
+  const bg=bugun();
+  const bugunDk=D.oturumlar.filter(o=>gunStr(o.t)===bg).reduce((a,o)=>a+o.dk,0);
+  const haftaBas=Date.now()-6*864e5;
+  const haftaDk=D.oturumlar.filter(o=>o.t>=new Date(gunStr(haftaBas)).getTime()).reduce((a,o)=>a+o.dk,0);
+  const tyt=D.denemeler.filter(d=>d.tur==="TYT").sort((a,b)=>a.tarih<b.tarih?1:-1);
+  const ayt=D.denemeler.filter(d=>d.tur==="AYT").sort((a,b)=>a.tarih<b.tarih?1:-1);
+  let top=0,bit=0,tek=0;Object.entries(KONULAR).forEach(([g,l])=>l.forEach(k=>{top++;const s=D.konular[g+"|"+k]||0;if(s===2)bit++;if(s===1)tek++}));
+  const hedefYuzde=Math.min(100,bugunDk/D.ayar.hedefDk*100);
+  const son5=x=>x.slice(0,5);const ort=a=>a.length?a.reduce((s,d)=>s+denemeToplam(d),0)/a.length:null;
+  $("#main").innerHTML=`
+  <h1>Merhaba 👋</h1>
+  <div class="grid">
+    <div class="card stat"><div class="k">YKS'ye kalan</div><div class="v">${kalan>0?kalan+" gün":"Sınav günü!"}</div><div class="s">${trTarih(D.ayar.sinavTarihi)} · tarihi Ayarlar'dan değiştirebilirsin</div></div>
+    <div class="card stat"><div class="k">Bugün çalışılan</div><div class="v">${dkStr(bugunDk)}</div>
+      <div class="bar" style="margin:8px 0 4px"><i style="width:${hedefYuzde}%;background:var(--accent)"></i></div><div class="s">Günlük hedef: ${dkStr(D.ayar.hedefDk)}</div></div>
+    <div class="card stat"><div class="k">Son 7 gün</div><div class="v">${dkStr(haftaDk)}</div><div class="s">Günlük ortalama ${dkStr(haftaDk/7)}</div></div>
+    <div class="card stat"><div class="k">Konu ilerlemesi</div><div class="v">%${Math.round(bit/top*100)}</div>
+      <div class="bar" style="margin:8px 0 4px"><i style="width:${bit/top*100}%;background:var(--ok)"></i><i style="width:${tek/top*100}%;background:var(--warn)"></i></div><div class="s">${bit} bitti · ${tek} tekrar lazım · ${top} konu</div></div>
+  </div>
+  <div class="grid">
+    <div class="card stat"><div class="k">Son TYT neti</div><div class="v">${tyt[0]?f2(denemeToplam(tyt[0])):"—"}</div><div class="s">${tyt.length?`Son ${son5(tyt).length} deneme ort.: ${f2(ort(son5(tyt)))} / 120`:"Henüz TYT denemesi yok"}</div></div>
+    <div class="card stat"><div class="k">Son AYT neti</div><div class="v">${ayt[0]?f2(denemeToplam(ayt[0])):"—"}</div><div class="s">${ayt.length?`Son ${son5(ayt).length} deneme ort.: ${f2(ort(son5(ayt)))} / 80`:"Henüz AYT denemesi yok"}</div></div>
+  </div>
+  <div class="card"><h2>Son 14 gün çalışma</h2><canvas id="gunGraf" height="200"></canvas></div>
+  <div class="row"><button class="btn" onclick="git('sayac')">Çalışmaya başla</button><button class="btn ghost" onclick="git('deneme');setTimeout(denemeEkle,0)">Deneme ekle</button></div>`;
+  const gunler=[];for(let i=13;i>=0;i--){const g=gunStr(Date.now()-i*864e5);gunler.push({e:g.slice(8)+"."+g.slice(5,7),v:D.oturumlar.filter(o=>gunStr(o.t)===g).reduce((a,o)=>a+o.dk,0)/60})}
+  barGrafik($("#gunGraf"),gunler,"sa",D.ayar.hedefDk/60);
+}
+
+/* ---------- GRAFİKLER ---------- */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function hazirla(cv){const r=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.height/ (cv._r||1);cv._r=r;cv.width=w*r;cv.height=h*r;cv.style.height=h+"px";const c=cv.getContext("2d");c.scale(r,r);return {c,w,h}}
+function barGrafik(cv,veri,birim,hedef){
+  const {c,w,h}=hazirla(cv);const pl=36,pb=24,pt=10;const mx=Math.max(1,hedef||0,...veri.map(v=>v.v))*1.1;
+  c.font="12px system-ui";c.fillStyle=css("--muted");c.strokeStyle=css("--line");
+  for(let i=0;i<=4;i++){const y=pt+(h-pt-pb)*(1-i/4);c.beginPath();c.moveTo(pl,y);c.lineTo(w,y);c.stroke();c.fillText(f2(mx*i/4),2,y+4)}
+  const bw=(w-pl)/veri.length;
+  veri.forEach((v,i)=>{const bh=(h-pt-pb)*v.v/mx;c.fillStyle=css("--accent");const x=pl+i*bw+bw*.2;c.beginPath();c.roundRect?c.roundRect(x,h-pb-bh,bw*.6,bh,[4,4,0,0]):c.rect(x,h-pb-bh,bw*.6,bh);c.fill();
+    c.fillStyle=css("--muted");c.textAlign="center";c.fillText(v.e,pl+i*bw+bw/2,h-6);c.textAlign="left"});
+  if(hedef){const y=pt+(h-pt-pb)*(1-hedef/mx);c.setLineDash([5,4]);c.strokeStyle=css("--ok");c.beginPath();c.moveTo(pl,y);c.lineTo(w,y);c.stroke();c.setLineDash([])}
+}
+function cizgiGrafik(cv,etiketler,seriler,maxY){
+  const {c,w,h}=hazirla(cv);const pl=36,pr=12,pb=24,pt=10;
+  c.font="12px system-ui";c.strokeStyle=css("--line");c.fillStyle=css("--muted");
+  for(let i=0;i<=4;i++){const y=pt+(h-pt-pb)*(1-i/4);c.beginPath();c.moveTo(pl,y);c.lineTo(w-pr,y);c.stroke();c.fillText(Math.round(maxY*i/4),4,y+4)}
+  const n=etiketler.length;const X=i=>n===1?(pl+w-pr)/2:pl+(w-pl-pr)*i/(n-1);const Y=v=>pt+(h-pt-pb)*(1-v/maxY);
+  const adim=Math.ceil(n/8);c.textAlign="center";etiketler.forEach((e,i)=>{if(i%adim===0||i===n-1)c.fillText(e,X(i),h-6)});c.textAlign="left";
+  seriler.forEach(s=>{c.strokeStyle=s.renk;c.fillStyle=s.renk;c.lineWidth=s.kalin?3:2;c.beginPath();s.v.forEach((v,i)=>i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v)));c.stroke();
+    s.v.forEach((v,i)=>{c.beginPath();c.arc(X(i),Y(v),s.kalin?4:3,0,7);c.fill()});c.lineWidth=1});
+}
+
+/* ---------- DENEMELER ---------- */
+let denTur="TYT";
+function denemeSayfa(){
+  const ders=denTur==="TYT"?TYT:AYT;const maxN=denTur==="TYT"?120:80;
+  const l=D.denemeler.filter(d=>d.tur===denTur).sort((a,b)=>a.tarih<b.tarih?-1:1);
+  const renk=["--c1","--c2","--c3","--c4"].map(css);
+  $("#main").innerHTML=`
+  <div class="row" style="justify-content:space-between;margin-bottom:16px"><h1 style="margin:0">Denemeler</h1>
+    <div class="row"><div class="seg"><button class="${denTur==="TYT"?"on":""}" data-t="TYT">TYT</button><button class="${denTur==="AYT"?"on":""}" data-t="AYT">AYT</button></div>
+    <button class="btn" id="ekle">+ Deneme ekle</button></div></div>
+  ${l.length?`
+  <div class="grid">
+    <div class="card stat"><div class="k">Deneme sayısı</div><div class="v">${l.length}</div></div>
+    <div class="card stat"><div class="k">En yüksek net</div><div class="v">${f2(Math.max(...l.map(denemeToplam)))}</div><div class="s">/ ${maxN}</div></div>
+    <div class="card stat"><div class="k">Ortalama net</div><div class="v">${f2(l.reduce((a,d)=>a+denemeToplam(d),0)/l.length)}</div></div>
+  </div>
+  <div class="card"><h2>Toplam net gelişimi</h2><canvas id="g1" height="220"></canvas></div>
+  <div class="card"><h2>Ders bazında net</h2><canvas id="g2" height="220"></canvas>
+    <div class="legend">${ders.map((x,i)=>`<span><i style="background:${renk[i]}"></i>${x.ad} (${x.soru})</span>`).join("")}</div></div>
+  <div class="card" style="overflow-x:auto"><h2>Tüm ${denTur} denemeleri</h2><table>
+    <tr><th>Tarih</th><th>Yayın / Ad</th>${ders.map(x=>`<th>${x.ad}</th>`).join("")}<th>Toplam</th><th></th></tr>
+    ${l.slice().reverse().map(d=>`<tr><td>${trTarih(d.tarih)}</td><td>${esc(d.ad||"-")}</td>${ders.map(x=>`<td>${f2(net(d.n[x.id]?.d,d.n[x.id]?.y))}</td>`).join("")}<td><b>${f2(denemeToplam(d))}</b></td>
+    <td style="white-space:nowrap"><button class="btn sm ghost" data-e="${d.id}">Düzenle</button> <button class="btn sm danger" data-sil="${d.id}">Sil</button></td></tr>`).join("")}
+  </table></div>`:`<div class="card empty">Henüz ${denTur} denemesi eklemedin.<br><br><button class="btn" onclick="denemeEkle()">İlk denemeni ekle</button></div>`}`;
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{denTur=b.dataset.t;denemeSayfa()});
+  $("#ekle").onclick=()=>denemeEkle();
+  document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>denemeEkle(D.denemeler.find(d=>d.id===b.dataset.e)));
+  document.querySelectorAll("[data-sil]").forEach(b=>b.onclick=()=>{if(confirm("Bu deneme silinsin mi?")){D.denemeler=D.denemeler.filter(d=>d.id!==b.dataset.sil);kaydet();denemeSayfa()}});
+  if(l.length){
+    const et=l.map(d=>trTarih(d.tarih).slice(0,5));
+    cizgiGrafik($("#g1"),et,[{renk:css("--accent"),v:l.map(denemeToplam),kalin:true}],maxN);
+    cizgiGrafik($("#g2"),et,ders.map((x,i)=>({renk:renk[i],v:l.map(d=>net(d.n[x.id]?.d,d.n[x.id]?.y))})),Math.max(...ders.map(x=>x.soru)));
+  }
+}
+function denemeEkle(mevcut){
+  const tur=mevcut?mevcut.tur:denTur;const ders=tur==="TYT"?TYT:AYT;const n=mevcut?mevcut.n:{};
+  const m=document.createElement("div");m.className="modal";
+  m.innerHTML=`<div class="card"><h2>${mevcut?"Denemeyi düzenle":tur+" denemesi ekle"}</h2>
+  <div class="row" style="margin-bottom:14px"><div style="flex:1;min-width:150px"><label class="f">Tarih</label><input type="date" id="dt" value="${mevcut?mevcut.tarih:bugun()}"></div>
+  <div style="flex:2;min-width:200px"><label class="f">Yayın / deneme adı</label><input id="dad" placeholder="ör. 3D Türkiye Geneli" value="${esc(mevcut?.ad||"")}"></div></div>
+  <div class="nets"><div class="h">Ders</div><div class="h">Doğru</div><div class="h">Yanlış</div><div class="h">Net</div>
+  ${ders.map(x=>`<div><b>${x.ad}</b> <span class="muted">(${x.soru})</span></div><input type="number" inputmode="numeric" min="0" max="${x.soru}" data-d="${x.id}" value="${n[x.id]?.d??""}"><input type="number" inputmode="numeric" min="0" max="${x.soru}" data-y="${x.id}" value="${n[x.id]?.y??""}"><div id="n_${x.id}" style="font-weight:700">0</div>`).join("")}
+  <div><b>Toplam</b></div><div></div><div></div><div id="ntop" style="font-weight:800;color:var(--accent)">0</div></div>
+  <p id="uyari" style="color:var(--bad);min-height:1.4em;margin:10px 0 0"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="iptal">İptal</button><button class="btn" id="kay">Kaydet</button></div></div>`;
+  document.body.appendChild(m);
+  const oku=()=>{const r={};let hata="";ders.forEach(x=>{const d=+m.querySelector(`[data-d=${x.id}]`).value||0,y=+m.querySelector(`[data-y=${x.id}]`).value||0;r[x.id]={d,y};if(d+y>x.soru||d<0||y<0)hata=`${x.ad}: doğru + yanlış ${x.soru}'i geçemez.`});return {r,hata}};
+  const guncelle=()=>{const {r,hata}=oku();let t=0;ders.forEach(x=>{const v=net(r[x.id].d,r[x.id].y);t+=v;m.querySelector("#n_"+x.id).textContent=f2(v)});m.querySelector("#ntop").textContent=f2(t);m.querySelector("#uyari").textContent=hata};
+  m.querySelectorAll("input[type=number]").forEach(i=>i.oninput=guncelle);guncelle();
+  m.querySelector("#iptal").onclick=()=>m.remove();
+  m.querySelector("#kay").onclick=()=>{const {r,hata}=oku();if(hata){toast(hata);return}
+    const kayit={id:mevcut?.id||Date.now().toString(36),tur,tarih:m.querySelector("#dt").value||bugun(),ad:m.querySelector("#dad").value.trim(),n:r};
+    if(mevcut)Object.assign(mevcut,kayit);else D.denemeler.push(kayit);kaydet();m.remove();denTur=tur;if(sayfa==="deneme")denemeSayfa();else ciz();toast("Deneme kaydedildi")};
+}
+
+/* ---------- KONULAR ---------- */
+const DURUM=["Başlanmadı","Tekrar lazım","Bitti"];
+let konuFiltre="hepsi";const acik=new Set();
+function konuSayfa(){
+  const gruplar=Object.entries(KONULAR).filter(([g])=>konuFiltre==="hepsi"||g.startsWith(konuFiltre));
+  $("#main").innerHTML=`
+  <div class="row" style="justify-content:space-between;margin-bottom:16px"><h1 style="margin:0">Konu Takibi</h1>
+  <div class="seg">${["hepsi","TYT","AYT"].map(k=>`<button class="${konuFiltre===k?"on":""}" data-k="${k}">${k==="hepsi"?"Hepsi":k}</button>`).join("")}</div></div>
+  <p class="muted" style="margin-top:0">Konuya dokundukça durumu değişir: <span class="pill p0">Başlanmadı</span> → <span class="pill p2">Bitti</span> → <span class="pill p1">Tekrar lazım</span></p>
+  ${gruplar.map(([g,l])=>{const s=l.map(k=>D.konular[g+"|"+k]||0);const b=s.filter(x=>x===2).length,t=s.filter(x=>x===1).length;
+   return `<details class="subj" data-g="${esc(g)}" ${acik.has(g)?"open":""}><summary><div class="sumrow"><span>${g}</span><span class="muted" style="font-weight:600;font-size:14px">${b}/${l.length} bitti${t?` · ${t} tekrar`:""}</span></div>
+   <div class="bar"><i style="width:${b/l.length*100}%;background:var(--ok)"></i><i style="width:${t/l.length*100}%;background:var(--warn)"></i></div></summary>
+   <div class="body">${l.map(k=>{const v=D.konular[g+"|"+k]||0;return `<div class="topic" data-key="${esc(g+"|"+k)}"><span>${k}</span><span class="pill p${v}">${DURUM[v]}</span></div>`}).join("")}</div></details>`}).join("")}`;
+  document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{konuFiltre=b.dataset.k;konuSayfa()});
+  document.querySelectorAll("details.subj").forEach(d=>d.ontoggle=()=>d.open?acik.add(d.dataset.g):acik.delete(d.dataset.g));
+  document.querySelectorAll(".topic").forEach(e=>e.onclick=()=>{const k=e.dataset.key;const v=D.konular[k]||0;const yeni=v===0?2:v===2?1:0;if(yeni)D.konular[k]=yeni;else delete D.konular[k];kaydet();
+    const p=e.querySelector(".pill");p.className="pill p"+yeni;p.textContent=DURUM[yeni];
+    const det=e.closest("details");const g=det.dataset.g;const l=KONULAR[g];const s=l.map(x=>D.konular[g+"|"+x]||0);const b=s.filter(x=>x===2).length,t=s.filter(x=>x===1).length;
+    det.querySelector(".sumrow .muted").textContent=`${b}/${l.length} bitti${t?` · ${t} tekrar`:""}`;const is=det.querySelectorAll(".bar i");is[0].style.width=b/l.length*100+"%";is[1].style.width=t/l.length*100+"%"});
+}
+
+/* ---------- ÇALIŞMA / POMODORO ---------- */
+let T=JSON.parse(localStorage.getItem(KEY+"-sayac")||"null")||{mod:"calisma",bitis:null,kalan:null,ders:"Matematik",tur:0,kronoBas:null,tip:"pomodoro"};
+let tik=null;
+function Tkaydet(){try{localStorage.setItem(KEY+"-sayac",JSON.stringify(T))}catch(e){}ekranAyarla()}
+function sureDk(){return T.mod==="calisma"?D.ayar.calisma:(T.tur%4===0&&T.tur>0?D.ayar.uzunMola:D.ayar.mola)}
+function kalanMs(){if(T.bitis)return Math.max(0,T.bitis-Date.now());return T.kalan??sureDk()*60000}
+function mmss(ms){const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function bip(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function oturumEkle(dk,ders){if(dk<1)return;D.oturumlar.push({t:Date.now(),dk:Math.round(dk*10)/10,ders});kaydet()}
+function ekranAyarla(){try{window.Android&&Android.ekranAcik(T.tip==="pomodoro"?!!T.bitis:!!T.kronoBas)}catch(e){}}
+function sayacKontrol(){
+  if(T.tip==="pomodoro"&&T.bitis&&Date.now()>=T.bitis){
+    if(T.mod==="calisma"){oturumEkle(D.ayar.calisma,T.ders);T.tur++;T.mod="mola";toast("Tebrikler! Mola zamanı ☕")}else{T.mod="calisma";toast("Mola bitti, hadi devam! 💪")}
+    T.bitis=null;T.kalan=null;Tkaydet();bip();if(sayfa==="sayac")sayacSayfa();
+  }
+  if(sayfa==="sayac"){const e=$("#zaman");if(e)e.textContent=T.tip==="pomodoro"?mmss(kalanMs()):kronoStr()}
+}
+function kronoMs(){return (T.kronoBirikim||0)+(T.kronoBas?Date.now()-T.kronoBas:0)}
+function kronoStr(){const s=Math.floor(kronoMs()/1000);return (s>=3600?Math.floor(s/3600)+":":"")+String(Math.floor(s%3600/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+let istAralik="hafta";
+function sayacSayfa(){
+  const calisiyor=T.tip==="pomodoro"?!!T.bitis:!!T.kronoBas;
+  const sinir=istAralik==="bugun"?new Date(bugun()).getTime():istAralik==="hafta"?new Date(gunStr(Date.now()-6*864e5)).getTime():istAralik==="ay"?new Date(gunStr(Date.now()-29*864e5)).getTime():0;
+  const os=D.oturumlar.filter(o=>o.t>=sinir);const top=os.reduce((a,o)=>a+o.dk,0);
+  const dersT={};os.forEach(o=>dersT[o.ders]=(dersT[o.ders]||0)+o.dk);const sirali=Object.entries(dersT).sort((a,b)=>b[1]-a[1]);
+  $("#main").innerHTML=`
+  <h1>Çalışma</h1>
+  <div class="card" style="text-align:center">
+    <div class="row" style="justify-content:center;margin-bottom:8px"><div class="seg"><button class="${T.tip==="pomodoro"?"on":""}" data-tip="pomodoro">Pomodoro</button><button class="${T.tip==="krono"?"on":""}" data-tip="krono">Kronometre</button></div></div>
+    ${T.tip==="pomodoro"?`<div class="pill ${T.mod==="calisma"?"p1":"p2"}" style="display:inline-block;margin-top:10px">${T.mod==="calisma"?`Çalışma · ${D.ayar.calisma} dk`:`Mola · ${sureDk()} dk`}</div>`:""}
+    <div class="timer" id="zaman">${T.tip==="pomodoro"?mmss(kalanMs()):kronoStr()}</div>
+    <div class="row" style="justify-content:center;margin-bottom:14px"><div style="width:240px"><label class="f" style="text-align:left">Ders</label><select id="ders" ${calisiyor?"disabled":""}>${DERSLER.map(d=>`<option ${d===T.ders?"selected":""}>${d}</option>`).join("")}</select></div></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn" id="bas" style="min-width:130px">${calisiyor?"Duraklat":"Başlat"}</button>
+      ${T.tip==="pomodoro"?`<button class="btn ghost" id="sifirla">Sıfırla</button><button class="btn ghost" id="atla">${T.mod==="calisma"?"Molaya geç":"Molayı atla"}</button>`:`<button class="btn ghost" id="bitir">Bitir ve kaydet</button>`}
+    </div>
+    ${T.tip==="pomodoro"?`<p class="muted" style="margin-bottom:0">Bugün tamamlanan pomodoro: <b>${D.oturumlar.filter(o=>gunStr(o.t)===bugun()&&o.dk===D.ayar.calisma).length}</b></p>`:""}
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">İstatistik</h2>
+    <div class="seg">${[["bugun","Bugün"],["hafta","7 gün"],["ay","30 gün"],["tum","Tümü"]].map(([k,a])=>`<button class="${istAralik===k?"on":""}" data-i="${k}">${a}</button>`).join("")}</div></div>
+    <div class="big">${dkStr(top)}</div><p class="muted" style="margin-top:0">${os.length} oturum</p>
+    ${sirali.length?sirali.map(([d,dk])=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>${esc(d)}</b><span class="muted">${dkStr(dk)} · %${Math.round(dk/top*100)}</span></div><div class="bar"><i style="width:${dk/sirali[0][1]*100}%;background:var(--accent)"></i></div></div>`).join(""):'<p class="muted">Bu aralıkta kayıt yok.</p>'}
+  </div>
+  <div class="card"><h2>Elle süre ekle</h2><p class="muted" style="margin-top:0">Sayaç kullanmadan çalıştıysan buradan ekleyebilirsin.</p>
+    <div class="row"><select id="mDers" style="width:180px">${DERSLER.map(d=>`<option>${d}</option>`).join("")}</select><input id="mDk" type="number" inputmode="numeric" placeholder="Dakika" style="width:120px"><button class="btn ghost" id="mEkle">Ekle</button></div></div>
+  <div class="card"><h2>Son oturumlar</h2>${D.oturumlar.length?`<table><tr><th>Tarih</th><th>Ders</th><th>Süre</th><th></th></tr>${D.oturumlar.slice(-15).reverse().map(o=>`<tr><td>${new Date(o.t).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(o.ders)}</td><td>${dkStr(o.dk)}</td><td><button class="btn sm danger" data-del="${o.t}">Sil</button></td></tr>`).join("")}</table>`:'<p class="muted">Henüz oturum yok.</p>'}</div>`;
+  document.querySelectorAll("[data-tip]").forEach(b=>b.onclick=()=>{if(calisiyor){toast("Önce sayacı durdur");return}T.tip=b.dataset.tip;Tkaydet();sayacSayfa()});
+  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{istAralik=b.dataset.i;sayacSayfa()});
+  $("#ders").onchange=e=>{T.ders=e.target.value;Tkaydet()};
+  $("#bas").onclick=()=>{
+    if(T.tip==="pomodoro"){if(T.bitis){T.kalan=kalanMs();T.bitis=null}else{T.bitis=Date.now()+kalanMs();T.kalan=null}}
+    else{if(T.kronoBas){T.kronoBirikim=kronoMs();T.kronoBas=null}else T.kronoBas=Date.now()}
+    Tkaydet();sayacSayfa()};
+  if($("#sifirla"))$("#sifirla").onclick=()=>{
+    if(T.mod==="calisma"&&(T.bitis||T.kalan!=null)){const gecen=D.ayar.calisma-kalanMs()/60000;if(gecen>=1&&confirm(`Geçen ${Math.round(gecen)} dakika kaydedilsin mi?`))oturumEkle(gecen,T.ders)}
+    T.bitis=null;T.kalan=null;Tkaydet();sayacSayfa()};
+  if($("#atla"))$("#atla").onclick=()=>{
+    if(T.mod==="calisma"){const gecen=D.ayar.calisma-kalanMs()/60000;if(gecen>=1)oturumEkle(gecen,T.ders);T.tur++;T.mod="mola"}else T.mod="calisma";
+    T.bitis=null;T.kalan=null;Tkaydet();sayacSayfa()};
+  if($("#bitir"))$("#bitir").onclick=()=>{const dk=kronoMs()/60000;if(dk<1){toast("1 dakikadan kısa, kaydedilmedi")}else{oturumEkle(dk,T.ders);toast(dkStr(dk)+" kaydedildi")}T.kronoBas=null;T.kronoBirikim=0;Tkaydet();sayacSayfa()};
+  $("#mEkle").onclick=()=>{const dk=+$("#mDk").value;if(!(dk>0&&dk<=720)){toast("Geçerli bir dakika gir");return}oturumEkle(dk,$("#mDers").value);toast("Eklendi");sayacSayfa()};
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Oturum silinsin mi?")){D.oturumlar=D.oturumlar.filter(o=>o.t!==+b.dataset.del);kaydet();sayacSayfa()}});
+}
+
+/* ---------- PUAN HESAPLAMA ---------- */
+function puanSayfa(){
+  const P=D.puan;
+  const satir=(x)=>`<div><b>${x.ad}</b> <span class="muted">(${x.soru})</span></div><input type="number" inputmode="numeric" data-pd="${x.id}" value="${P[x.id]?.d??""}"><input type="number" inputmode="numeric" data-py="${x.id}" value="${P[x.id]?.y??""}"><div id="pn_${x.id}" style="font-weight:700">0</div>`;
+  $("#main").innerHTML=`
+  <h1>Puan Hesaplama <span class="muted" style="font-size:16px;font-weight:600">· Sayısal</span></h1>
+  <div class="row" style="margin-bottom:16px"><button class="btn ghost sm" id="sonDen">Son denemelerimden doldur</button><button class="btn ghost sm" id="temizle">Temizle</button></div>
+  <div class="grid" style="align-items:start">
+    <div>
+      <div class="card"><h2>TYT</h2><div class="nets"><div class="h">Ders</div><div class="h">Doğru</div><div class="h">Yanlış</div><div class="h">Net</div>${TYT.map(satir).join("")}</div></div>
+      <div class="card"><h2>AYT (Sayısal)</h2><div class="nets"><div class="h">Ders</div><div class="h">Doğru</div><div class="h">Yanlış</div><div class="h">Net</div>${AYT.map(satir).join("")}</div></div>
+      <div class="card"><h2>Diploma notu (OBP)</h2><div class="row"><input id="dip" type="number" inputmode="decimal" placeholder="ör. 85,40" style="width:160px" value="${D.ayar.diploma}">
+        <label class="row" style="gap:6px"><input type="checkbox" id="yer" style="width:auto" ${D.ayar.yerlesti?"checked":""}> Geçen yıl bir programa yerleştim</label></div></div>
+    </div>
+    <div>
+      <div class="card stat"><div class="k">TYT ham puan</div><div class="v" id="rTytH">—</div><div class="s">Yerleştirme (OBP ile): <b id="rTytY">—</b></div></div>
+      <div class="card stat"><div class="k">SAY ham puan</div><div class="v" id="rSayH" style="color:var(--accent)">—</div><div class="s">Yerleştirme (OBP ile): <b id="rSayY">—</b></div></div>
+      <div class="card stat"><div class="k">Netler</div><div class="s" id="rNet" style="font-size:15px;color:var(--text)"></div></div>
+      <div class="card"><p class="muted" style="margin:0;font-size:13px">⚠️ Bu puanlar <b>tahminidir</b>. ÖSYM katsayıları her yıl adayların ortalama ve standart sapmasına göre değişir. Gerçek puanın birkaç puan farklı çıkabilir. TYT puanı için en az 0,5 net (Türkçe veya Matematik) ve SAY puanı için AYT'de en az 0,5 net gerekir.</p></div>
+    </div>
+  </div>`;
+  const hesapla=()=>{
+    const n={};[...TYT,...AYT].forEach(x=>{const d=+document.querySelector(`[data-pd=${x.id}]`).value||0,y=+document.querySelector(`[data-py=${x.id}]`).value||0;P[x.id]={d,y};n[x.id]=net(d,y);$("#pn_"+x.id).textContent=f2(n[x.id])});
+    D.ayar.diploma=$("#dip").value;D.ayar.yerlesti=$("#yer").checked;kaydet();
+    const K=KATSAYI;const tytGecer=n.tr>=0.5||n.mat>=0.5;const aytGecer=n.amat+n.fiz+n.kim+n.bio>=0.5;
+    const tyt=K.tyt.taban+TYT.reduce((a,x)=>a+n[x.id]*K.tyt[x.id],0);
+    const say=K.say.taban+[...TYT,...AYT].reduce((a,x)=>a+n[x.id]*K.say[x.id],0);
+    const dip=Math.min(100,Math.max(50,parseFloat(String($("#dip").value).replace(",","."))||0));const obp=$("#dip").value?dip*5*( $("#yer").checked?0.06:0.12):0;
+    $("#rTytH").textContent=tytGecer?f2(tyt):"—";$("#rTytY").textContent=tytGecer?f2(tyt+obp):"—";
+    $("#rSayH").textContent=tytGecer&&aytGecer?f2(say):"—";$("#rSayY").textContent=tytGecer&&aytGecer?f2(say+obp):"—";
+    const tn=TYT.reduce((a,x)=>a+n[x.id],0),an=AYT.reduce((a,x)=>a+n[x.id],0);
+    $("#rNet").innerHTML=`TYT: <b>${f2(tn)}</b> / 120<br>AYT: <b>${f2(an)}</b> / 80${$("#dip").value?`<br>OBP katkısı: <b>+${f2(obp)}</b>`:""}`;
+  };
+  document.querySelectorAll("#main input").forEach(i=>i.oninput=hesapla);$("#yer").onchange=hesapla;hesapla();
+  $("#temizle").onclick=()=>{D.puan={};kaydet();puanSayfa()};
+  $("#sonDen").onclick=()=>{const son=t=>D.denemeler.filter(d=>d.tur===t).sort((a,b)=>a.tarih<b.tarih?1:-1)[0];const a=son("TYT"),b=son("AYT");
+    if(!a&&!b){toast("Önce deneme eklemelisin");return}if(a)TYT.forEach(x=>P[x.id]={...a.n[x.id]});if(b)AYT.forEach(x=>P[x.id]={...b.n[x.id]});kaydet();puanSayfa();toast("Son denemelerden dolduruldu")};
+}
+
+/* ---------- AYARLAR ---------- */
+function ayarSayfa(){
+  const A=D.ayar;
+  $("#main").innerHTML=`<h1>Ayarlar</h1>
+  <div class="card"><h2>Genel</h2><div class="grid">
+    <div><label class="f">YKS tarihi</label><input type="date" id="a_t" value="${A.sinavTarihi}"></div>
+    <div><label class="f">Günlük çalışma hedefi (dakika)</label><input type="number" id="a_h" value="${A.hedefDk}"></div></div></div>
+  <div class="card"><h2>Pomodoro</h2><div class="grid">
+    <div><label class="f">Çalışma (dk)</label><input type="number" id="a_c" value="${A.calisma}"></div>
+    <div><label class="f">Kısa mola (dk)</label><input type="number" id="a_m" value="${A.mola}"></div>
+    <div><label class="f">Uzun mola (dk, her 4 turda)</label><input type="number" id="a_u" value="${A.uzunMola}"></div></div></div>
+  <div class="row" style="margin-bottom:24px"><button class="btn" id="aKay">Kaydet</button></div>
+  <div class="card"><h2>Yedekleme</h2><p class="muted" style="margin-top:0">Verilerin sadece bu tablette saklanır. Uygulamayı silmeden önce yedeğini al: aşağıdaki metni kopyalayıp bir yere (not, e-posta) kaydet. Geri yüklemek için metni kutuya yapıştırıp "Geri yükle"ye bas.</p>
+    <textarea id="yedek" rows="5" style="font-family:monospace;font-size:12px"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="yAl">Yedek metni oluştur ve kopyala</button><button class="btn ghost" id="yYukle">Geri yükle</button></div></div>
+  <div class="card"><h2>Tehlikeli bölge</h2><button class="btn danger" id="sil">Tüm verileri sil</button></div>`;
+  $("#aKay").onclick=()=>{const p=(id,min,max,def)=>{const v=+$(id).value;return v>=min&&v<=max?v:def};
+    A.sinavTarihi=$("#a_t").value||A.sinavTarihi;A.hedefDk=p("#a_h",10,1440,240);A.calisma=p("#a_c",1,180,25);A.mola=p("#a_m",1,60,5);A.uzunMola=p("#a_u",1,90,15);kaydet();toast("Ayarlar kaydedildi")};
+  $("#yAl").onclick=()=>{const t=JSON.stringify(D);$("#yedek").value=t;$("#yedek").select();
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Panoya kopyalandı"),()=>{try{document.execCommand("copy");toast("Panoya kopyalandı")}catch(e){toast("Metni elle kopyala")}})};
+  $("#yYukle").onclick=()=>{try{const v=JSON.parse($("#yedek").value);if(!v||!Array.isArray(v.denemeler))throw 0;if(!confirm("Mevcut verilerin yedekteki verilerle değiştirilecek. Emin misin?"))return;
+    D=Object.assign(varsayilan(),v);D.ayar=Object.assign(varsayilan().ayar,D.ayar);kaydet();toast("Yedek geri yüklendi");ayarSayfa()}catch(e){toast("Geçersiz yedek metni")}};
+  $("#sil").onclick=()=>{if(confirm("TÜM denemeler, konular ve çalışma kayıtları silinecek. Emin misin?")&&confirm("Bu işlem geri alınamaz. Son kez soruyorum, silinsin mi?")){D=varsayilan();kaydet();toast("Veriler silindi");git("ana")}};
+}
+
+/* ---------- BAŞLAT ---------- */
+nav();ciz();ekranAyarla();
+setInterval(sayacKontrol,500);
+document.addEventListener("visibilitychange",sayacKontrol);
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(sayfa==="ana"||sayfa==="deneme")ciz()},200)});
+</script>
+</body>
+</html>
